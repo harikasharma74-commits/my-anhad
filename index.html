@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For Puchu ❤️</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fecfef);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #fff;
+    }
+    h1 { margin: 10px 0; }
+    canvas { background: rgba(255,255,255,0.2); border-radius: 16px; }
+    #loveMsg {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.15);
+      text-align: center;
+      font-size: 1.2rem;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #ff6b9a;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .how {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      text-align: center;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <h1>💖 Catch the Hearts, Anhad 💖</h1>
+  <canvas id="gameCanvas" width="320" height="480"></canvas>
+  <div id="loveMsg">
+    <p>I love you, Puchu — can’t wait to kiss you ❤️</p>
+  </div>
+  <button id="restartBtn" style="display:none;">Play Again</button>
+
+  <div class="how">
+    <p><strong>How it works:</strong></p>
+    <p>Anhad uses <strong>Arrow keys</strong> to move the basket and catch falling hearts ❤️.</p>
+    <p>After catching <strong>5 hearts</strong>, the hidden message appears.</p>
+    <p>He can click <strong>Play Again</strong> to restart.</p>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let basket = { x: 140, y: 440, w: 40, h: 20 };
+    let hearts = [];
+    let score = 0;
+    let gameOver = false;
+
+    function drawBasket() {
+      ctx.fillStyle = "#ff6b9a";
+      ctx.fillRect(basket.x, basket.y, basket.w, basket.h);
+    }
+
+    function drawHearts() {
+      ctx.fillStyle = "red";
+      hearts.forEach(h => {
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function updateHearts() {
+      hearts.forEach(h => h.y += 3);
+      hearts = hearts.filter(h => h.y < 480);
+    }
+
+    function detectCatch() {
+      hearts.forEach((h, i) => {
+        if (h.x > basket.x && h.x < basket.x + basket.w && h.y > basket.y && h.y < basket.y + basket.h) {
+          score++;
+          hearts.splice(i, 1);
+        }
+      });
+    }
+
+    function gameLoop() {
+      if (gameOver) return;
+      ctx.clearRect(0, 0, 320, 480);
+      drawBasket();
+      drawHearts();
+      updateHearts();
+      detectCatch();
+      ctx.fillStyle = "#fff";
+      ctx.fillText("Score: " + score, 10, 20);
+
+      if (score >= 5) {
+        endGame();
+      } else {
+        requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function endGame() {
+      gameOver = true;
+      document.getElementById("loveMsg").style.display = "block";
+      document.getElementById("restartBtn").style.display = "inline-block";
+    }
+
+    function restartGame() {
+      score = 0;
+      gameOver = false;
+      hearts = [];
+      document.getElementById("loveMsg").style.display = "none";
+      document.getElementById("restartBtn").style.display = "none";
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" && basket.x > 0) basket.x -= 20;
+      if (e.key === "ArrowRight" && basket.x < 280) basket.x += 20;
+    });
+
+    setInterval(() => {
+      if (!gameOver) hearts.push({ x: Math.random() * 300 + 10, y: 0 });
+    }, 1000);
+
+    document.getElementById("restartBtn").addEventListener("click", restartGame);
+
+    gameLoop();
+  </script>
+</body>
+</html>
